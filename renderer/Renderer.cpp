@@ -1,55 +1,76 @@
 #include "Renderer.hpp"
 
-#include "gui/ImGuiRenderer.hpp"
-#include <etna/Etna.hpp>
 #include <etna/GlobalContext.hpp>
+#include <etna/Etna.hpp>
+#include <etna/RenderTargetStates.hpp>
 #include <etna/PipelineManager.hpp>
 #include <etna/Profiling.hpp>
-#include <etna/RenderTargetStates.hpp>
+#include "gui/ImGuiRenderer.hpp"
 #include <imgui.h>
 
 Renderer::Renderer(glm::uvec2 res)
-    : resolution{res}, workCount{numFramesInFlight} {}
+  : resolution{res}
+  , workCount{numFramesInFlight}
+{
+}
 
-void Renderer::initVulkan(std::span<const char *> instance_extensions) {
-  std::vector<const char *> instanceExtensions;
+void Renderer::initVulkan(std::span<const char*> instance_extensions)
+{
+  std::vector<const char*> instanceExtensions;
 
   for (auto ext : instance_extensions)
     instanceExtensions.push_back(ext);
 
-  std::vector<const char *> deviceExtensions;
+  std::vector<const char*> deviceExtensions;
 
   deviceExtensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
 
+  auto vk12Features = vk::PhysicalDeviceVulkan12Features{
+    .descriptorBindingSampledImageUpdateAfterBind = VK_TRUE,
+    .descriptorBindingPartiallyBound = VK_TRUE,
+    .descriptorBindingVariableDescriptorCount = VK_TRUE,
+    .runtimeDescriptorArray = VK_TRUE,
+  };
+
+  auto vk11Features =
+    vk::PhysicalDeviceVulkan11Features{.pNext = &vk12Features, .shaderDrawParameters = VK_TRUE};
+
   etna::initialize(etna::InitParams{
-      .applicationName = "model_bakery_renderer",
-      .applicationVersion = VK_MAKE_VERSION(0, 1, 0),
-      .instanceExtensions = instanceExtensions,
-      .deviceExtensions = deviceExtensions,
-      .features =
-      vk::PhysicalDeviceFeatures2{.features = {.tessellationShader = true}},
-      .physicalDeviceIndexOverride = {},
-      .numFramesInFlight = numFramesInFlight,
+    .applicationName = "model_bakery_renderer",
+    .applicationVersion = VK_MAKE_VERSION(0, 1, 0),
+    .instanceExtensions = instanceExtensions,
+    .deviceExtensions = deviceExtensions,
+    .features =
+      vk::PhysicalDeviceFeatures2{
+        .pNext = &vk11Features,
+        .features =
+          {.tessellationShader = VK_TRUE,
+           .multiDrawIndirect = VK_TRUE,
+           .drawIndirectFirstInstance = VK_TRUE},
+      },
+    .physicalDeviceIndexOverride = {},
+    .numFramesInFlight = numFramesInFlight,
+    .generateBarriersAutomatically = false,
   });
 
-  worldRenderer = std::make_unique<WorldRenderer>(workCount);
+  worldRenderer = std::make_unique<WorldRenderer>();
 }
 
-void Renderer::initFrameDelivery(vk::UniqueSurfaceKHR a_surface,
-                                 ResolutionProvider res_provider) {
+void Renderer::initFrameDelivery(vk::UniqueSurfaceKHR a_surface, ResolutionProvider res_provider)
+{
   resolutionProvider = std::move(res_provider);
 
-  auto &ctx = etna::get_context();
+  auto& ctx = etna::get_context();
 
   commandManager = ctx.createPerFrameCmdMgr();
 
   window = ctx.createWindow(etna::Window::CreateInfo{
-      .surface = std::move(a_surface),
+    .surface = std::move(a_surface),
   });
 
   auto [w, h] = window->recreateSwapchain(etna::Window::DesiredProperties{
-      .resolution = {resolution.x, resolution.y},
-      .vsync = useVsync,
+    .resolution = {resolution.x, resolution.y},
+    .vsync = useVsync,
   });
 
   resolution = {w, h};
@@ -60,32 +81,37 @@ void Renderer::initFrameDelivery(vk::UniqueSurfaceKHR a_surface,
   guiRenderer = std::make_unique<ImGuiRenderer>(window->getCurrentFormat());
 }
 
-void Renderer::loadScene(std::filesystem::path path) {
+void Renderer::loadScene(std::filesystem::path path)
+{
   worldRenderer->loadScene(path);
 }
 
-void Renderer::debugInput(const Keyboard &kb) {
+void Renderer::debugInput(const Keyboard& kb)
+{
   worldRenderer->debugInput(kb);
 
-  // if (kb[KeyboardKey::kB] == ButtonState::Falling) {
-  //   const int retval = std::system(
-  //       "cd " GRAPHICS_COURSE_ROOT "/build"
-  //       " && cmake --build . --target model_bakery_renderer_shaders");
-  //   if (retval != 0)
-  //     spdlog::warn("Shader recompilation returned a non-zero return code!");
-  //   else {
-  //     ETNA_CHECK_VK_RESULT(etna::get_context().getDevice().waitIdle());
-  //     etna::reload_shaders();
-  //     spdlog::info("Successfully reloaded shaders!");
-  //   }
-  // }
+  if (kb[KeyboardKey::kB] == ButtonState::Falling)
+  {
+    const int retval = std::system("cd " GEB_ROOT "/build"
+                                   " && cmake --build . --target model_bakery_renderer_shaders");
+    if (retval != 0)
+      spdlog::warn("Shader recompilation returned a non-zero return code!");
+    else
+    {
+      ETNA_CHECK_VK_RESULT(etna::get_context().getDevice().waitIdle());
+      etna::reload_shaders();
+      spdlog::info("Successfully reloaded shaders!");
+    }
+  }
 }
 
-void Renderer::update(const FramePacket &packet) {
+void Renderer::update(const FramePacket& packet)
+{
   worldRenderer->update(packet);
 }
 
-void Renderer::drawFrame() {
+void Renderer::drawFrame()
+{
   ZoneScoped;
 
   {
@@ -102,26 +128,45 @@ void Renderer::drawFrame() {
 
   auto nextSwapchainImage = window->acquireNext();
 
-  if (nextSwapchainImage) {
+
+  if (nextSwapchainImage)
+  {
     auto [image, view, availableSem, readySem] = *nextSwapchainImage;
+    // etna::get_context().getResourceTracker().setExternalTextureState(
+    //   image,
+    //   vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+    //   vk::AccessFlagBits2::eNone,
+    //   vk::ImageLayout::eUndefined);
 
     ETNA_CHECK_VK_RESULT(currentCmdBuf.begin(vk::CommandBufferBeginInfo{}));
     {
       ETNA_PROFILE_GPU(currentCmdBuf, renderFrame);
 
-      worldRenderer->renderWorld(currentCmdBuf, image);
+      worldRenderer->renderWorld(currentCmdBuf, image, view);
+
+      etna::set_state(
+        currentCmdBuf,
+        image,
+        vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        vk::AccessFlagBits2::eColorAttachmentRead | vk::AccessFlagBits2::eColorAttachmentWrite,
+        vk::ImageLayout::eColorAttachmentOptimal,
+        vk::ImageAspectFlagBits::eColor);
+
+      etna::flush_barriers(currentCmdBuf);
 
       {
-        ImDrawData *pDrawData = ImGui::GetDrawData();
-        guiRenderer->render(currentCmdBuf,
-                            {{0, 0}, {resolution.x, resolution.y}}, image, view,
-                            pDrawData);
+        ImDrawData* pDrawData = ImGui::GetDrawData();
+        guiRenderer->render(
+          currentCmdBuf, {{0, 0}, {resolution.x, resolution.y}}, image, view, pDrawData);
       }
 
-      etna::set_state(currentCmdBuf, image,
-                      vk::PipelineStageFlagBits2::eColorAttachmentOutput, {},
-                      vk::ImageLayout::ePresentSrcKHR,
-                      vk::ImageAspectFlagBits::eColor);
+      etna::set_state(
+        currentCmdBuf,
+        image,
+        vk::PipelineStageFlagBits2::eAllCommands,
+        vk::AccessFlagBits2::eNone,
+        vk::ImageLayout::ePresentSrcKHR,
+        vk::ImageAspectFlagBits::eColor);
 
       etna::flush_barriers(currentCmdBuf);
 
@@ -129,8 +174,7 @@ void Renderer::drawFrame() {
     }
     ETNA_CHECK_VK_RESULT(currentCmdBuf.end());
 
-    auto renderingDone = commandManager->submit(
-        std::move(currentCmdBuf), std::move(availableSem), std::move(readySem));
+    auto renderingDone = commandManager->submit(std::move(currentCmdBuf), std::move(availableSem), std::move(readySem));
 
     const bool presented = window->present(std::move(renderingDone), view);
 
@@ -138,10 +182,11 @@ void Renderer::drawFrame() {
       nextSwapchainImage = std::nullopt;
   }
 
-  if (!nextSwapchainImage && resolutionProvider() != glm::uvec2{0, 0}) {
+  if (!nextSwapchainImage && resolutionProvider() != glm::uvec2{0, 0})
+  {
     auto [w, h] = window->recreateSwapchain(etna::Window::DesiredProperties{
-        .resolution = {resolution.x, resolution.y},
-        .vsync = useVsync,
+      .resolution = {resolution.x, resolution.y},
+      .vsync = useVsync,
     });
     ETNA_VERIFY((resolution == glm::uvec2{w, h}));
   }
@@ -150,6 +195,7 @@ void Renderer::drawFrame() {
   etna::end_frame();
 }
 
-Renderer::~Renderer() {
+Renderer::~Renderer()
+{
   ETNA_CHECK_VK_RESULT(etna::get_context().getDevice().waitIdle());
 }

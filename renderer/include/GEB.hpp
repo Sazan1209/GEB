@@ -1,26 +1,26 @@
-#pragma once
+#ifndef GEB_HPP
+#define GEB_HPP
+
 
 #include "wsi/OsWindowingManager.hpp"
 #include "scene/Camera.hpp"
 
-#include "Renderer.hpp"
+class Renderer;
 
-
-class App
+class GEB
 {
-public:
-  App();
-
+ public:
+  GEB();
+  ~GEB();
   void run();
-
-private:
+ private:
   void processInput(float dt);
   void drawFrame();
 
   void moveCam(Camera& cam, const Keyboard& kb, float dt);
   void rotateCam(Camera& cam, const Mouse& ms, float dt);
 
-private:
+ private:
   OsWindowingManager windowing;
   std::unique_ptr<OsWindow> mainWindow;
 
@@ -31,3 +31,5 @@ private:
 
   std::unique_ptr<Renderer> renderer;
 };
+
+#endif

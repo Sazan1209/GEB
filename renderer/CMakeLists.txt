@@ -1,19 +1,27 @@
 include(common)
 
-add_executable(complete_renderer
-  main.cpp
-  App.cpp
+add_subdirectory(scene/baker/)
+add_subdirectory(scene/scene_manager/)
+
+add_library(GEB_target
+  GEB.cpp
   Renderer.cpp
   WorldRenderer.cpp
+  StaticMeshRenderer.cpp
   TerrainGenerator.cpp
+  GrassRenderer.cpp
 )
 
-target_link_libraries(complete_renderer
-  PRIVATE glfw etna glm::glm wsi gui scene render_utils)
+target_link_libraries(GEB_target
+  PUBLIC wsi
+  PRIVATE glfw etna glm::glm gui scene render_utils cr_scene)
 
-target_add_shaders(complete_renderer
-  shaders/static_mesh.frag
-  shaders/static_mesh.vert
+target_include_directories(GEB_target
+  PUBLIC include
+  PRIVATE .
+)
+
+target_add_shaders(GEB_target
   shaders/resolve.comp
 
   shaders/terrain/perlin.comp
@@ -31,6 +39,20 @@ target_add_shaders(complete_renderer
   shaders/tonemap/cumsum.comp
   shaders/tonemap/tonemap.comp
 
+  shaders/static/cull_group.comp
+  shaders/static/cull_single.comp
+  shaders/static/render.frag
+  shaders/static/render_group.vert
+  shaders/static/render_single.vert
+  shaders/static/reset_group_comms.comp
+
   shaders/cube.frag
   shaders/cube.vert
+
+  shaders/grass/grass.frag
+  shaders/grass/grass.vert
+  shaders/grass/grassGen.comp
+
+  shaders/fxaa.frag
+  shaders/fxaa.vert
 )

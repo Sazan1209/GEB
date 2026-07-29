@@ -1,13 +1,16 @@
-#include "App.hpp"
 
 #include <tracy/Tracy.hpp>
 #include "gui/ImGuiRenderer.hpp"
+#include "GEB.hpp"
 
-App::App()
+#include "Renderer.hpp"
+
+
+GEB::GEB()
 {
   glm::uvec2 initialRes = {1280, 720};
   mainWindow = windowing.createWindow(OsWindow::CreateInfo{
-    .resolution = initialRes,
+      .resolution = initialRes,
   });
 
   renderer.reset(new Renderer(initialRes));
@@ -17,7 +20,7 @@ App::App()
 
   auto surface = mainWindow->createVkSurface(etna::get_context().getInstance());
 
-  renderer->loadScene(GRAPHICS_COURSE_RESOURCES_ROOT "/scenes/Avocado/Avocado_baked.gltf");
+  renderer->loadScene(GEB_RESOURCES_ROOT "/scenes/Avocado/Avocado_baked.gltf");
   renderer->initFrameDelivery(std::move(surface), [this]() { return mainWindow->getResolution(); });
   ImGuiRenderer::enableImGuiForWindow(mainWindow->native());
 
@@ -26,7 +29,12 @@ App::App()
   mainCam.lookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
 }
 
-void App::run()
+GEB::~GEB(){
+  if (etna::is_initilized())
+    etna::shutdown();
+}
+
+void GEB::run()
 {
   double lastTime = windowing.getTime();
   while (!mainWindow->isBeingClosed())
@@ -45,7 +53,8 @@ void App::run()
   }
 }
 
-void App::processInput(float dt)
+// User code
+void GEB::processInput(float dt)
 {
   ZoneScoped;
 
@@ -67,18 +76,20 @@ void App::processInput(float dt)
   renderer->debugInput(mainWindow->keyboard);
 }
 
-void App::drawFrame()
+
+
+void GEB::drawFrame()
 {
   ZoneScoped;
 
   renderer->update(FramePacket{
-    .mainCam = mainCam,
-    .currentTime = static_cast<float>(windowing.getTime()),
+      .mainCam = mainCam,
+      .currentTime = static_cast<float>(windowing.getTime()),
   });
   renderer->drawFrame();
 }
 
-void App::moveCam(Camera& cam, const Keyboard& kb, float dt)
+void GEB::moveCam(Camera& cam, const Keyboard& kb, float dt)
 {
   // Move position of camera based on WASD keys, and FR keys for up and down
 
@@ -107,7 +118,7 @@ void App::moveCam(Camera& cam, const Keyboard& kb, float dt)
   cam.move(dt * camMoveSpeed * (length(dir) > 1e-9 ? normalize(dir) : dir));
 }
 
-void App::rotateCam(Camera& cam, const Mouse& ms, float /*dt*/)
+void GEB::rotateCam(Camera& cam, const Mouse& ms, float /*dt*/)
 {
   // Rotate camera based on mouse movement
   cam.rotate(camRotateSpeed * ms.capturedPosDelta.y, camRotateSpeed * ms.capturedPosDelta.x);
