@@ -18,7 +18,7 @@ class TonemapReinhardt {
   glm::uvec2 resolution;
 
   struct {
-    glm::float32 exposureCoef = 0.1;
+    glm::float32 exposureCoef = 20.0;
     glm::uint useFxaa;
   } tonemapPushConstants;
 

@@ -11,6 +11,6 @@ layout(location = 2) out vec4 out_emissiveRoughness;
 void main()
 {
   out_normalOcclusion = vec4(in_normal, 0.0);
-  out_colorMetallic = vec4(1.0, 1.0, 1.0, 1.0);
+  out_colorMetallic = vec4(1.0, 1.0, 1.0, 0.0);
   out_emissiveRoughness = vec4(in_color, 1.0);
 }

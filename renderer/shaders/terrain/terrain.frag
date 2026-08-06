@@ -30,5 +30,5 @@ void main()
   out_normalOcclusion.xyz = wNorm.xyz;
   out_normalOcclusion.w = wNorm.y >= degree ? 0.3f : 1.0f;
   out_emissiveRoughness.xyz = vec3(0);
-  out_emissiveRoughness.w = wNorm.y >= degree ? 1.0f : 1.0f;
+  out_emissiveRoughness.w =  1.0;
 }

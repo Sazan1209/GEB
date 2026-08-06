@@ -21,7 +21,7 @@ GEB::GEB()
   auto surface = mainWindow->createVkSurface(etna::get_context().getInstance());
 
   renderer->loadScene(GEB_RESOURCES_ROOT
-                      "/scenes_baked/LovelyTown/scene_baked.gltf");
+                      "/scenes_baked/Boombox/BoomBox_baked.gltf");
   renderer->initFrameDelivery(std::move(surface), [this]() { return mainWindow->getResolution(); });
   ImGuiRenderer::enableImGuiForWindow(mainWindow->native());
 

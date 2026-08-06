@@ -65,10 +65,10 @@ float specularBRDF(vec3 v, vec3 l, vec3 n, vec3 h, float vDotH, float alpha){
   alpha = alpha * alpha;
 
   float visibility = heaviside(lDotH) * heaviside(vDotH);
-  visibility /= mixSqrtAdd(nDotL, alpha) * mixSqrtAdd(nDotV, alpha) + 0.001;
+  visibility /= mixSqrtAdd(nDotL, alpha) * mixSqrtAdd(nDotV, alpha);
 
   float distribution = alpha * heaviside(nDotH);
-  distribution /= pow2(nDotH * nDotH * (alpha - 1.0) + 1.0) * PI + 0.001;
+  distribution /= pow2(pow2(nDotH) * (alpha - 1.0) + 1.0) * PI;
 
   return visibility * distribution;
 }

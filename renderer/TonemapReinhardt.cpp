@@ -27,7 +27,8 @@ void TonemapReinhardt::TonemapImage(vk::CommandBuffer cmd_buf,
     auto info = etna::get_shader_program("tonemap_reinhardt");
     auto binding0 = luminances.genBinding({}, vk::ImageLayout::eGeneral,
                                           {.format = vk::Format::eR32Sfloat});
-    auto binding1 = albedo.genBinding({}, vk::ImageLayout::eGeneral, {});
+    auto binding1 = albedo.genBinding({}, vk::ImageLayout::eGeneral,
+                                      {.format = vk::Format::eR8G8B8A8Unorm});
     auto set =
         etna::create_descriptor_set(info.getDescriptorLayoutId(0), cmd_buf,
                                     {

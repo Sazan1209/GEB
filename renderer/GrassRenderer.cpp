@@ -40,47 +40,53 @@ void GrassRenderer::setupPipelines()
   ZoneScoped;
   auto& pipelineManager = etna::get_context().getPipelineManager();
   grassRenderPipeline =
-    pipelineManager.createGraphicsPipeline(
-      "render_grass",
-      etna::GraphicsPipeline::CreateInfo{
-        .inputAssemblyConfig =
-          {
-            .topology = vk::PrimitiveTopology::eTriangleStrip,
-          },
-        .rasterizationConfig =
-          vk::PipelineRasterizationStateCreateInfo{
-            .polygonMode = vk::PolygonMode::eFill,
-            .cullMode = vk::CullModeFlagBits::eNone,
-            .frontFace = vk::FrontFace::eCounterClockwise,
-            .lineWidth = 1.f,
-          },
-        .blendingConfig =
-          {.attachments =
-             {vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              },
-              vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              },
-              vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              }},
-           .logicOp = vk::LogicOp::eSet},
-        .fragmentShaderOutput =
-          {
-            .colorAttachmentFormats =
-              {vk::Format::eA8B8G8R8SrgbPack32,
-               vk::Format::eA8B8G8R8SnormPack32,
-               vk::Format::eA8B8G8R8SrgbPack32},
-            .depthAttachmentFormat = vk::Format::eD32Sfloat,
-          },
-      });
+      pipelineManager.createGraphicsPipeline(
+          "render_grass",
+          etna::GraphicsPipeline::CreateInfo{
+              .inputAssemblyConfig =
+                  {
+                      .topology = vk::PrimitiveTopology::eTriangleStrip,
+                  },
+              .rasterizationConfig =
+                  vk::PipelineRasterizationStateCreateInfo{
+                      .polygonMode = vk::PolygonMode::eFill,
+                      .cullMode = vk::CullModeFlagBits::eNone,
+                      .frontFace = vk::FrontFace::eCounterClockwise,
+                      .lineWidth = 1.f,
+                  },
+              .blendingConfig =
+                  {.attachments =
+                       {vk::PipelineColorBlendAttachmentState{
+                            .blendEnable = vk::False,
+                            .colorWriteMask = vk::ColorComponentFlagBits::eR |
+                                              vk::ColorComponentFlagBits::eG |
+                                              vk::ColorComponentFlagBits::eB |
+                                              vk::ColorComponentFlagBits::eA,
+                        },
+                        vk::PipelineColorBlendAttachmentState{
+                            .blendEnable = vk::False,
+                            .colorWriteMask = vk::ColorComponentFlagBits::eR |
+                                              vk::ColorComponentFlagBits::eG |
+                                              vk::ColorComponentFlagBits::eB |
+                                              vk::ColorComponentFlagBits::eA,
+                        },
+                        vk::PipelineColorBlendAttachmentState{
+                            .blendEnable = vk::False,
+                            .colorWriteMask = vk::ColorComponentFlagBits::eR |
+                                              vk::ColorComponentFlagBits::eG |
+                                              vk::ColorComponentFlagBits::eB |
+                                              vk::ColorComponentFlagBits::eA,
+                        }},
+                   .logicOp = vk::LogicOp::eSet},
+              .fragmentShaderOutput =
+                  {
+                      .colorAttachmentFormats =
+                          {vk::Format::eR8G8B8A8Srgb,
+                           vk::Format::eR8G8B8A8Snorm,
+                           vk::Format::eR8G8B8A8Srgb},
+                      .depthAttachmentFormat = vk::Format::eD32Sfloat,
+                  },
+          });
   grassGenPipeline = pipelineManager.createComputePipeline("generate_grass", {});
 }
 

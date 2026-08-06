@@ -21,26 +21,32 @@ void WorldRenderer::allocateResources(glm::uvec2 swapchain_resolution)
     etna::Sampler::CreateInfo{.filter = vk::Filter::eLinear, .name = "default_sampler"});
 
   gBuffer.colorMetallic = ctx.createImage(etna::Image::CreateInfo{
-    .extent = vk::Extent3D{resolution.x, resolution.y, 1},
-    .name = "gBuffer_colorMetallic_or_color",
-    .format = vk::Format::eA8B8G8R8SrgbPack32,
-    .imageUsage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eStorage |
-      vk::ImageUsageFlagBits::eTransferSrc | vk::ImageUsageFlagBits::eSampled,
-    .flags = vk::ImageCreateFlagBits::eMutableFormat | vk::ImageCreateFlagBits::eExtendedUsage,
+      .extent = vk::Extent3D{resolution.x, resolution.y, 1},
+      .name = "gBuffer_colorMetallic_or_color",
+      .format = vk::Format::eR8G8B8A8Srgb,
+      .imageUsage = vk::ImageUsageFlagBits::eColorAttachment |
+                    vk::ImageUsageFlagBits::eStorage |
+                    vk::ImageUsageFlagBits::eTransferSrc |
+                    vk::ImageUsageFlagBits::eSampled,
+      .flags = vk::ImageCreateFlagBits::eMutableFormat |
+               vk::ImageCreateFlagBits::eExtendedUsage,
   });
 
   gBuffer.normalOcclusion = ctx.createImage(etna::Image::CreateInfo{
-    .extent = vk::Extent3D{resolution.x, resolution.y, 1},
-    .name = "gBuffer_normalOcclusion",
-    .format = vk::Format::eA8B8G8R8SnormPack32,
-    .imageUsage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eStorage});
+      .extent = vk::Extent3D{resolution.x, resolution.y, 1},
+      .name = "gBuffer_normalOcclusion",
+      .format = vk::Format::eR8G8B8A8Snorm,
+      .imageUsage = vk::ImageUsageFlagBits::eColorAttachment |
+                    vk::ImageUsageFlagBits::eStorage});
 
   gBuffer.emissiveRoughness = ctx.createImage(etna::Image::CreateInfo{
-    .extent = vk::Extent3D{resolution.x, resolution.y, 1},
-    .name = "gBuffer_emissiveRoughness_or_luminances",
-    .format = vk::Format::eA8B8G8R8SrgbPack32,
-    .imageUsage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eStorage,
-    .flags = vk::ImageCreateFlagBits::eMutableFormat | vk::ImageCreateFlagBits::eExtendedUsage,
+      .extent = vk::Extent3D{resolution.x, resolution.y, 1},
+      .name = "gBuffer_emissiveRoughness_or_luminances",
+      .format = vk::Format::eR8G8B8A8Srgb,
+      .imageUsage = vk::ImageUsageFlagBits::eColorAttachment |
+                    vk::ImageUsageFlagBits::eStorage,
+      .flags = vk::ImageCreateFlagBits::eMutableFormat |
+               vk::ImageCreateFlagBits::eExtendedUsage,
   });
 
   gBuffer.depth = ctx.createImage(etna::Image::CreateInfo{
@@ -98,101 +104,112 @@ void WorldRenderer::setupPipelines()
   grassRenderer.setupPipelines();
   tonemapper.setupPipelines();
 
-  cubePipeline =
-    pipelineManager.createGraphicsPipeline(
-      "cube",
-      etna::GraphicsPipeline::CreateInfo{
-        .rasterizationConfig =
-          vk::PipelineRasterizationStateCreateInfo{
-            .polygonMode = vk::PolygonMode::eFill,
-            .cullMode = vk::CullModeFlagBits::eBack,
-            .frontFace = vk::FrontFace::eCounterClockwise,
-            .lineWidth = 1.f,
-          },
-        .blendingConfig =
-          {.attachments =
-             {vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              },
-              vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              },
-              vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              }},
-           .logicOp = vk::LogicOp::eSet},
-        .fragmentShaderOutput =
-          {
-            .colorAttachmentFormats =
-              {vk::Format::eA8B8G8R8SrgbPack32,
-               vk::Format::eA8B8G8R8SnormPack32,
-               vk::Format::eA8B8G8R8SrgbPack32},
-            .depthAttachmentFormat = vk::Format::eD32Sfloat,
-          },
-      });
+  cubePipeline = pipelineManager.createGraphicsPipeline(
+      "cube", etna::GraphicsPipeline::CreateInfo{
+                  .rasterizationConfig =
+                      vk::PipelineRasterizationStateCreateInfo{
+                          .polygonMode = vk::PolygonMode::eFill,
+                          .cullMode = vk::CullModeFlagBits::eBack,
+                          .frontFace = vk::FrontFace::eCounterClockwise,
+                          .lineWidth = 1.f,
+                      },
+                  .blendingConfig =
+                      {.attachments = {vk::PipelineColorBlendAttachmentState{
+                                           .blendEnable = vk::False,
+                                           .colorWriteMask =
+                                               vk::ColorComponentFlagBits::eR |
+                                               vk::ColorComponentFlagBits::eG |
+                                               vk::ColorComponentFlagBits::eB |
+                                               vk::ColorComponentFlagBits::eA,
+                                       },
+                                       vk::PipelineColorBlendAttachmentState{
+                                           .blendEnable = vk::False,
+                                           .colorWriteMask =
+                                               vk::ColorComponentFlagBits::eR |
+                                               vk::ColorComponentFlagBits::eG |
+                                               vk::ColorComponentFlagBits::eB |
+                                               vk::ColorComponentFlagBits::eA,
+                                       },
+                                       vk::PipelineColorBlendAttachmentState{
+                                           .blendEnable = vk::False,
+                                           .colorWriteMask =
+                                               vk::ColorComponentFlagBits::eR |
+                                               vk::ColorComponentFlagBits::eG |
+                                               vk::ColorComponentFlagBits::eB |
+                                               vk::ColorComponentFlagBits::eA,
+                                       }},
+                       .logicOp = vk::LogicOp::eSet},
+                  .fragmentShaderOutput =
+                      {
+                          .colorAttachmentFormats =
+                              {vk::Format::eR8G8B8A8Srgb,
+                               vk::Format::eR8G8B8A8Snorm,
+                               vk::Format::eR8G8B8A8Srgb},
+                          .depthAttachmentFormat = vk::Format::eD32Sfloat,
+                      },
+              });
   terrainPipeline =
-    pipelineManager.createGraphicsPipeline(
-      "terrain_render",
-      etna::GraphicsPipeline::CreateInfo{
-        .inputAssemblyConfig = {.topology = vk::PrimitiveTopology::ePatchList},
-        .rasterizationConfig =
-          vk::PipelineRasterizationStateCreateInfo{
-            .polygonMode = vk::PolygonMode::eFill,
-            .cullMode = vk::CullModeFlagBits::eBack,
-            .frontFace = vk::FrontFace::eCounterClockwise,
-            .lineWidth = 1.f,
-          },
-        .blendingConfig =
-          {.attachments =
-             {vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              },
-              vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              },
-              vk::PipelineColorBlendAttachmentState{
-                .blendEnable = vk::False,
-                .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                  vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-              }},
-           .logicOp = vk::LogicOp::eSet},
-        .fragmentShaderOutput =
-          {
-            .colorAttachmentFormats =
-              {vk::Format::eA8B8G8R8SrgbPack32,
-               vk::Format::eA8B8G8R8SnormPack32,
-               vk::Format::eA8B8G8R8SrgbPack32},
-            .depthAttachmentFormat = vk::Format::eD32Sfloat,
-          },
-      });
+      pipelineManager.createGraphicsPipeline(
+          "terrain_render",
+          etna::GraphicsPipeline::CreateInfo{
+              .inputAssemblyConfig = {.topology =
+                                          vk::PrimitiveTopology::ePatchList},
+              .rasterizationConfig =
+                  vk::PipelineRasterizationStateCreateInfo{
+                      .polygonMode = vk::PolygonMode::eFill,
+                      .cullMode = vk::CullModeFlagBits::eBack,
+                      .frontFace = vk::FrontFace::eCounterClockwise,
+                      .lineWidth = 1.f,
+                  },
+              .blendingConfig =
+                  {.attachments =
+                       {vk::PipelineColorBlendAttachmentState{
+                            .blendEnable = vk::False,
+                            .colorWriteMask = vk::ColorComponentFlagBits::eR |
+                                              vk::ColorComponentFlagBits::eG |
+                                              vk::ColorComponentFlagBits::eB |
+                                              vk::ColorComponentFlagBits::eA,
+                        },
+                        vk::PipelineColorBlendAttachmentState{
+                            .blendEnable = vk::False,
+                            .colorWriteMask = vk::ColorComponentFlagBits::eR |
+                                              vk::ColorComponentFlagBits::eG |
+                                              vk::ColorComponentFlagBits::eB |
+                                              vk::ColorComponentFlagBits::eA,
+                        },
+                        vk::PipelineColorBlendAttachmentState{
+                            .blendEnable = vk::False,
+                            .colorWriteMask = vk::ColorComponentFlagBits::eR |
+                                              vk::ColorComponentFlagBits::eG |
+                                              vk::ColorComponentFlagBits::eB |
+                                              vk::ColorComponentFlagBits::eA,
+                        }},
+                   .logicOp = vk::LogicOp::eSet},
+              .fragmentShaderOutput =
+                  {
+                      .colorAttachmentFormats =
+                          {vk::Format::eR8G8B8A8Srgb,
+                           vk::Format::eR8G8B8A8Snorm,
+                           vk::Format::eR8G8B8A8Srgb},
+                      .depthAttachmentFormat = vk::Format::eD32Sfloat,
+                  },
+          });
 
   fxaaPipeline = pipelineManager.createGraphicsPipeline(
-    "fxaa",
-    etna::GraphicsPipeline::CreateInfo{
-      .depthConfig =
-        {
-          .depthTestEnable = vk::False,
-          .depthWriteEnable = vk::False,
-        },
-      .fragmentShaderOutput =
-        {
-          .colorAttachmentFormats =
-            {
-              vk::Format::eB8G8R8A8Srgb,
-            },
-        },
-    });
-
+      "fxaa", etna::GraphicsPipeline::CreateInfo{
+                  .depthConfig =
+                      {
+                          .depthTestEnable = vk::False,
+                          .depthWriteEnable = vk::False,
+                      },
+                  .fragmentShaderOutput =
+                      {
+                          .colorAttachmentFormats =
+                              {
+                                  vk::Format::eB8G8R8A8Unorm,
+                              },
+                      },
+              });
 
   resolvePipeline = pipelineManager.createComputePipeline("resolve", {});
 }
@@ -365,9 +382,8 @@ void WorldRenderer::fxaaPresent(
   auto info = etna::get_shader_program("fxaa");
 
   auto bind0 = gBuffer.colorMetallic.genBinding(
-    defaultSampler.get(),
-    vk::ImageLayout::eShaderReadOnlyOptimal,
-    {.format = vk::Format::eA8B8G8R8UnormPack32});
+      defaultSampler.get(), vk::ImageLayout::eShaderReadOnlyOptimal,
+      {.format = vk::Format::eR8G8B8A8Unorm});
 
   auto descSet =
     etna::create_descriptor_set(info.getDescriptorLayoutId(0), cmd_buf, {etna::Binding{0, bind0}});
