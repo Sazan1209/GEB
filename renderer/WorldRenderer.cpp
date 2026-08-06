@@ -493,7 +493,7 @@ void WorldRenderer::renderCube(vk::CommandBuffer cmd_buf)
 
   cmd_buf.pushConstants<glm::mat4>(layout, vk::ShaderStageFlagBits::eVertex, 0, worldViewProj);
 
-  cmd_buf.draw(36, 64, 0, 0);
+  cmd_buf.draw(36, 32, 0, 0);
 }
 
 
