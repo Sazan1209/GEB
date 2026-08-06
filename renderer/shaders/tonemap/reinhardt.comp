@@ -1,0 +1,41 @@
+#version 430
+#extension GL_GOOGLE_include_directive : require
+
+#include "../utils.glsl"
+
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform reinhardt_pc{
+  float exposureAdj;
+  bool useFxaa;
+};
+
+layout(binding = 1, rgba8) restrict uniform image2D image;
+layout(binding = 0, r32f) restrict readonly uniform image2D lums;
+
+void main()
+{
+  const ivec2 size = imageSize(image);
+  if (!all(greaterThan(size, gl_GlobalInvocationID.xy)))
+  {
+    return;
+  }
+
+  vec3 pixel = toLinear(imageLoad(image, ivec2(gl_GlobalInvocationID.xy)).xyz);
+  float lum = imageLoad(lums, ivec2(gl_GlobalInvocationID.xy)).x;
+
+  // linear interpolation
+  lum *= exposureAdj;
+  lum = lum/(1 + lum);
+  pixel *= lum;
+
+  vec3 colorSRGB = fromLinear(pixel);
+#if (FXAA_GREEN_AS_LUMA == 0)
+  float fxaaLum = useFxaa ? dot(colorSRGB, vec3(0.299, 0.587, 0.114)) : 1.0;
+  imageStore(image, ivec2(gl_GlobalInvocationID.xy), vec4(colorSRGB, fxaaLum));
+#else
+  imageStore(image, ivec2(gl_GlobalInvocationID.xy), vec4(colorSRGB, 1.0));
+#endif
+
+}

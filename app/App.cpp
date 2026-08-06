@@ -5,12 +5,11 @@ App::App()
 
 }
 
-void App::run()
-{
-
+void App::run() {
   {
     GEB geb;
+    geb.enableTerrainRenderer();
+    geb.enableCubeRenderer();
     geb.run();
   }
 }
-

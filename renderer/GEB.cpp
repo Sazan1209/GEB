@@ -20,7 +20,8 @@ GEB::GEB()
 
   auto surface = mainWindow->createVkSurface(etna::get_context().getInstance());
 
-  renderer->loadScene(GEB_RESOURCES_ROOT "/scenes/Avocado/Avocado_baked.gltf");
+  renderer->loadScene(GEB_RESOURCES_ROOT
+                      "/scenes_baked/LovelyTown/scene_baked.gltf");
   renderer->initFrameDelivery(std::move(surface), [this]() { return mainWindow->getResolution(); });
   ImGuiRenderer::enableImGuiForWindow(mainWindow->native());
 
@@ -29,7 +30,22 @@ GEB::GEB()
   mainCam.lookAt({0, 0, 0}, {0, 0, -1}, {0, 1, 0});
 }
 
+void GEB::enableGrassRenderer() {
+  renderer->enableGrassRenderer();
+}
+void GEB::enableTerrainRenderer() {
+  renderer->enableTerrainRenderer();
+}
+void GEB::enableStaticRenderer() {
+  renderer->enableStaticRenderer();
+}
+void GEB::enableCubeRenderer() {
+  renderer->enableCubeRenderer();
+}
+
 GEB::~GEB(){
+  ETNA_CHECK_VK_RESULT(etna::get_context().getDevice().waitIdle());
+  renderer.reset(nullptr);
   if (etna::is_initilized())
     etna::shutdown();
 }

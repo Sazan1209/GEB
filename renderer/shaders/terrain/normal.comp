@@ -7,7 +7,7 @@
 layout(local_size_x = 32, local_size_y = 32) in;
 
 layout(binding = 0, r32f) restrict readonly uniform image2D heightMap;
-layout(binding = 1, rgba8) restrict writeonly uniform image2D normal;
+layout(binding = 1, rgba8_snorm) restrict writeonly uniform image2D normal;
 
 const vec2 pixSize = terrainSize / vec2(heightMapSize);
 

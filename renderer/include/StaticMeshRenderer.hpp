@@ -14,16 +14,16 @@
 class StaticMeshRenderer
 {
 public:
-  ~StaticMeshRenderer();
-  void loadScene(std::filesystem::path path);
+ ~StaticMeshRenderer();
+ void loadScene(std::filesystem::path path);
 
-  void loadShaders();
-  void setupPipelines();
+ void loadShaders();
+ void setupPipelines();
 
-  void update(glm::mat4 matrVfW_) { matrVfW = matrVfW_; }
+ void update(glm::mat4 matrVfW_) { matrVfW = matrVfW_; }
 
-  void prepareForRender(vk::CommandBuffer cmd_buf);
-  void renderScene(vk::CommandBuffer cmd_buf);
+ void prepareForRender(vk::CommandBuffer cmd_buf);
+ void renderScene(vk::CommandBuffer cmd_buf);
 
 private:
   void createDescSet();
@@ -54,8 +54,8 @@ private:
   etna::VertexByteStreamFormatDescription vertexDesc;
 
   std::vector<etna::Image> textures;
-  vk::DescriptorSet textureSet;
   vk::DescriptorPool textureSetPool;
+  vk::DescriptorSet textureSet;
   vk::DescriptorSetLayout textureSetLayout;
 
   glm::mat4 matrVfW{};

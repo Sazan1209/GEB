@@ -10,6 +10,8 @@ add_library(GEB_target
   StaticMeshRenderer.cpp
   TerrainGenerator.cpp
   GrassRenderer.cpp
+  TonemapCLAHE.cpp
+  TonemapReinhardt.cpp
 )
 
 target_link_libraries(GEB_target
@@ -55,4 +57,6 @@ target_add_shaders(GEB_target
 
   shaders/fxaa.frag
   shaders/fxaa.vert
+
+  shaders/tonemap/reinhardt.comp
 )

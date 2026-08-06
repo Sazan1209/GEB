@@ -28,8 +28,8 @@ struct GrassDrawCallData
   Command comm;
 };
 
-const shader_uint ringCount = 2;
-const shader_uvec2 centerGrassCount = shader_uvec2(512, 512);
+const shader_uint ringCount = 4;
+const shader_uvec2 centerGrassCount = shader_uvec2(1024, 1024);
 
 SHADER_NAMESPACE_END
 

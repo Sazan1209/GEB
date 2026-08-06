@@ -11,6 +11,10 @@ class GEB
 {
  public:
   GEB();
+  void enableGrassRenderer();
+  void enableTerrainRenderer();
+  void enableStaticRenderer();
+  void enableCubeRenderer();
   ~GEB();
   void run();
  private:

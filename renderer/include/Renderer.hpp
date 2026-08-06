@@ -19,6 +19,11 @@ public:
   explicit Renderer(glm::uvec2 resolution);
   ~Renderer();
 
+  void enableGrassRenderer() { worldRenderer->enableGrassRenderer(); }
+  void enableTerrainRenderer() { worldRenderer->enableTerrainRenderer(); }
+  void enableStaticRenderer() { worldRenderer->enableStaticRenderer(); }
+  void enableCubeRenderer() { worldRenderer->enableCubeRenderer(); }
+
   void initVulkan(std::span<const char*> instance_extensions);
   void initFrameDelivery(vk::UniqueSurfaceKHR surface, ResolutionProvider res_provider);
   void recreateSwapchain(glm::uvec2 res);
