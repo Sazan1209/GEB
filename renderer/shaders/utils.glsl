@@ -1,24 +1,43 @@
+
+
 bool Cull(vec3 minP, vec3 maxP, mat4 projMat)
 {
+  mat4 base = mat4(0);
+  vec3 diff = maxP - minP;
+  base[0][0] = diff[0];
+  base[1][1] = diff[1];
+  base[2][2] = diff[2];
+  base[3] = vec4(minP, 1.0);
+  base = projMat * base;
   vec3 minV;
   vec3 maxV;
   {
-    vec4 proj = projMat * vec4(minP, 1);
-    proj /= abs(proj.w);
-    minV = proj.xyz;
-    maxV = proj.xyz;
+    const mat4 mask = mat4(
+          0, 0, 0, 1,
+          1, 0, 0, 1,
+          0, 1, 0, 1,
+          0, 0, 1, 1);
+    mat4 points = base * mask;
+    points[0] /= abs(points[0][3]);
+    points[1] /= abs(points[1][3]);
+    points[2] /= abs(points[2][3]);
+    points[3] /= abs(points[3][3]);
+    minV = min(min(points[0].xyz, points[1].xyz), min(points[2].xyz, points[3].xyz));
+    maxV = max(max(points[0].xyz, points[1].xyz), max(points[2].xyz, points[3].xyz));
   }
-  for (uint mask = 1; mask < 8u; ++mask)
   {
-    vec3 point;
-    for (uint i = 0; i < 3; ++i)
-    {
-      point[i] = ((mask & (1u << i)) != 0) ? maxP[i] : minP[i];
-    }
-    vec4 corner = projMat * vec4(point, 1);
-    corner /= abs(corner.w);
-    minV = min(minV, corner.xyz);
-    maxV = max(maxV, corner.xyz);
+    const mat4 mask = mat4(
+          1, 1, 0, 1,
+          1, 0, 1, 1,
+          0, 1, 1, 1,
+          1, 1, 1, 1);
+    mat4 points = base * mask;
+    points[0] /= abs(points[0][3]);
+    points[1] /= abs(points[1][3]);
+    points[2] /= abs(points[2][3]);
+    points[3] /= abs(points[3][3]);
+    minV = min(minV,min(min(points[0].xyz, points[1].xyz), min(points[2].xyz, points[3].xyz)));
+    maxV = max(maxV,max(max(points[0].xyz, points[1].xyz), max(points[2].xyz, points[3].xyz)));
   }
   return any(lessThan(maxV, vec3(-1, -1, 0))) || any(greaterThan(minV, vec3(1, 1, 1)));
 }

@@ -117,7 +117,7 @@ void main()
   vec3 normal = normalize(cross(side, grad));
 
   vec3 point = bezierEval(start, mid, end, t) + side * widthLerp + blade.pos;
-  normal = mix(normal, side * x, 0.2);
+  //normal = mix(normal, side * x, 0.2);
   out_normal = normalize(normal);
   gl_Position = mDfW * vec4(point, 1.0);
   out_t = t;

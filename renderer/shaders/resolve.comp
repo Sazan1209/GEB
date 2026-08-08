@@ -97,6 +97,20 @@ void storeLight(vec3 light, ivec2 coord){
   imageStore(brightness, coord, vec4(brightnessVal));
 }
 
+vec3 getPos(float depth, ivec2 resolution) {
+  float aspect = float(resolution.x) / float(resolution.y);
+
+  vec3 pos;
+
+  vec2 fragCoord =
+      (vec2(gl_GlobalInvocationID.xy) + 0.5) * 2.0 / vec2(resolution) - 1.0;
+  pos.z = near / (1.0 - ((far - near) / far) * depth);
+  pos.y = -tanFov * pos.z * fragCoord.y;
+  pos.x = -tanFov * pos.z * aspect * fragCoord.x;
+
+  return pos;
+}
+
 void main()
 {
   ivec2 resolution = imageSize(albedoMetallic);
@@ -114,14 +128,7 @@ void main()
     return;
   }
 
-  float aspect = float(resolution.x) / float(resolution.y);
-
-  vec3 pos;
-
-  vec2 fragCoord = (vec2(gl_GlobalInvocationID.xy) + 0.5) * 2.0 / vec2(resolution) - 1.0;
-  pos.z = near / (1.0 - ((far - near) / far) * depth);
-  pos.y = -tanFov * pos.z * fragCoord.y;
-  pos.x = -tanFov * pos.z * aspect * fragCoord.x;
+  vec3 pos = getPos(depth, resolution);
 
   vec3 normal;
   float occlusion;
