@@ -8,38 +8,39 @@ bool Cull(vec3 minP, vec3 maxP, mat4 projMat)
   base[1][1] = diff[1];
   base[2][2] = diff[2];
   base[3] = vec4(minP, 1.0);
-  base = projMat * base;
-  vec3 minV;
-  vec3 maxV;
+  base = transpose(projMat * base);
+  bool res = false;
   {
-    const mat4 mask = mat4(
+    const mat4 mask1 = transpose(mat4(
           0, 0, 0, 1,
           1, 0, 0, 1,
           0, 1, 0, 1,
-          0, 0, 1, 1);
-    mat4 points = base * mask;
-    points[0] /= abs(points[0][3]);
-    points[1] /= abs(points[1][3]);
-    points[2] /= abs(points[2][3]);
-    points[3] /= abs(points[3][3]);
-    minV = min(min(points[0].xyz, points[1].xyz), min(points[2].xyz, points[3].xyz));
-    maxV = max(max(points[0].xyz, points[1].xyz), max(points[2].xyz, points[3].xyz));
-  }
-  {
-    const mat4 mask = mat4(
+          0, 0, 1, 1));
+    const mat4 mask2 = transpose(mat4(
           1, 1, 0, 1,
           1, 0, 1, 1,
           0, 1, 1, 1,
-          1, 1, 1, 1);
-    mat4 points = base * mask;
-    points[0] /= abs(points[0][3]);
-    points[1] /= abs(points[1][3]);
-    points[2] /= abs(points[2][3]);
-    points[3] /= abs(points[3][3]);
-    minV = min(minV,min(min(points[0].xyz, points[1].xyz), min(points[2].xyz, points[3].xyz)));
-    maxV = max(maxV,max(max(points[0].xyz, points[1].xyz), max(points[2].xyz, points[3].xyz)));
+          1, 1, 1, 1));
+    mat4 points1 = mask1 * base;
+    mat4 points2 = mask2 * base;
+    points1[2] /= abs(points1[3]);
+    points2[2] /= abs(points2[3]);
+    res = res || all(lessThan(max(points1[2], points2[2]), vec4(-1.0)));
+    res = res || all(greaterThan(min(points1[2], points2[2]), vec4(1.0)));
+    const mat4 diff = mat4(
+          1, 0, 0, -1,
+          1, 0, 0, 1,
+          0, 1, 0, -1,
+          0, 1, 0, 1);
+    points1 = points1 * diff;
+    points2 = points2 * diff;
+
+    res = res || all(greaterThan(min(points1[0], points2[0]), vec4(0.0)));
+    res = res || all(lessThan(max(points1[1], points2[1]), vec4(0.0)));
+    res = res || all(greaterThan(min(points1[2], points2[2]), vec4(0.0)));
+    res = res || all(lessThan(max(points1[3], points2[3]), vec4(0.0)));
   }
-  return any(lessThan(maxV, vec3(-1, -1, 0))) || any(greaterThan(minV, vec3(1, 1, 1)));
+  return res;
 }
 
 // Converts a color from sRGB gamma to linear light gamma
