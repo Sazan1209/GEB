@@ -1,6 +1,7 @@
 include(common)
 
-add_subdirectory(scene/baker/)
+# todo fix
+# add_subdirectory(scene/baker/)
 add_subdirectory(scene/scene_manager/)
 
 add_library(GEB_target
@@ -41,12 +42,15 @@ target_add_shaders(GEB_target
   shaders/tonemap/cumsum.comp
   shaders/tonemap/tonemap.comp
 
-  shaders/static/cull_group.comp
-  shaders/static/cull_single.comp
   shaders/static/render.frag
-  shaders/static/render_group.vert
-  shaders/static/render_single.vert
-  shaders/static/reset_group_comms.comp
+  shaders/static/render.vert
+
+  shaders/static/static_copy.comp
+  shaders/static/static_diff.comp
+  shaders/static/cull_instances.comp
+
+  shaders/accumulate/accum.comp
+  shaders/accumulate/flatten.comp
 
   shaders/cube.frag
   shaders/cube.vert

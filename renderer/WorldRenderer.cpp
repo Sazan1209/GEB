@@ -69,6 +69,15 @@ void WorldRenderer::allocateResources(glm::uvec2 swapchain_resolution)
   heightMap = std::move(terrainInfo.heightMap);
   normalMap = std::move(terrainInfo.normalMap);
   lightList = std::move(terrainInfo.lightList);
+
+  // shadowMapArray = ctx.createImage(etna::Image::CreateInfo{
+  //     .extent = vk::Extent3D{shadowMapResolution.x, shadowMapResolution.y,
+  //                            shadowMapCascadeCount},
+  //     .name = "gBuffer_depth",
+  //     .format = vk::Format::eD32Sfloat,
+  //     .imageUsage = vk::ImageUsageFlagBits::eDepthStencilAttachment |
+  //                   vk::ImageUsageFlagBits::eSampled,
+  // });
 }
 
 void WorldRenderer::loadScene(std::filesystem::path path)
@@ -581,3 +590,10 @@ void WorldRenderer::tonemap(vk::CommandBuffer cmd_buf) {
   tonemapper.TonemapImage(cmd_buf, gBuffer.emissiveRoughness,
                           gBuffer.colorMetallic, useFxaa);
 }
+
+// void WorldRenderer::renderShadowMap() {
+//   std::array<glm::mat4, maxShadowMapCascadeCount> tmp;
+//   std::span<glm::mat4> projMatrices(tmp.data(), shadowMapCascadeCount);
+// }
+
+//void WorldRenderer::calcShadowMapProjMatrices(std::span<glm::mat4>) {}

@@ -2,27 +2,30 @@
 #extension GL_GOOGLE_include_directive : require
 #extension GL_EXT_nonuniform_qualifier : require
 
+#define FILE render_frag
+
+
 #include "static.h"
 #include "../utils.glsl"
 
 layout(location = 0) in vec3 in_normal;
 layout(location = 1) in vec3 in_tangent;
 layout(location = 2) in vec2 in_texcoord;
-layout(location = 3) in flat int in_comm_pos;
+layout(location = 3) in flat int in_material;
 
 layout(location = 0) out vec4 out_colorMetallic;
 layout(location = 1) out vec4 out_normalOcclusion;
 layout(location = 2) out vec4 out_emissiveRoughness;
 
-layout(std430, binding = 0) readonly restrict buffer render_buf_0 {
-  SingleREIndirectCommand comms[];
+layout(std430, binding = 2) readonly restrict buffer FILE__material_data {
+  MaterialData material_data[];
 };
 
 layout(set = 1, binding = 0) uniform sampler2D textures[];
 
 void main()
 {
-  MaterialCompat material = comms[in_comm_pos].material;
+  MaterialData material = material_data[in_material];
   {
     vec3 color = material.albedoFactor.xyz;
     if (material.albedoIndex != -1){

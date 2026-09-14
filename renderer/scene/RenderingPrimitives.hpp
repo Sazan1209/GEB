@@ -13,6 +13,8 @@ struct BoundingBox
 {
   std::array<float, 3> posMax;
   std::array<float, 3> posMin;
+
+  bool operator==(const BoundingBox& other) const = default;
 };
 
 struct Material
@@ -37,34 +39,36 @@ struct Material
 
 };
 
-struct RenderElement
-{
+struct Mesh {
   std::uint32_t vertexOffset;
   std::uint32_t vertexCount;
   std::uint32_t indexOffset;
   std::uint32_t indexCount;
 
   BoundingBox box;
-  Material material = {};
+
+  bool operator==(const Mesh& other) const = default;
 };
 
-struct REInstance
-{
-  std::uint32_t matrixPos;
-  std::uint32_t groupPos;
+namespace std {
+template <>
+struct hash<Mesh> {
+  size_t operator()(const Mesh& val) const {
+    size_t res = 0;
+    for (auto curr : {val.vertexOffset, val.vertexOffset, val.indexOffset,
+                      val.indexCount}) {
+      res <<= 1;
+      res ^= std::hash<std::uint32_t>()(curr);
+    }
+    return res;
+  }
 };
+}  // namespace std
 
-struct InstancedRE
-{
-  RenderElement element;
-  std::uint32_t firstInstance;
-  std::uint32_t instanceCount;
-};
-
-struct SingleRE
-{
-  RenderElement element;
-  std::uint32_t matrixPos;
+struct Instance {
+  std::uint32_t transformInd;
+  std::uint32_t meshInd;
+  std::uint32_t materialInd;
 };
 
 struct Vertex
@@ -88,9 +92,9 @@ struct SceneData
   etna::Buffer indexData;
   std::vector<etna::Image> textures;
 
-  std::vector<SingleRE> singleRelems;
-  std::vector<InstancedRE> groupedRelems;
-  std::vector<REInstance> groupedRelemsInstances;
+  std::vector<Instance> instances;
+  std::vector<Mesh> meshes;
+  std::vector<Material> materials;
   std::vector<glm::mat4> transforms;
 
   etna::VertexByteStreamFormatDescription vertexDesc;

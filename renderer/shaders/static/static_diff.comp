@@ -1,0 +1,23 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+#define FILE static_diff_comp
+
+#include "static.h"
+
+layout(local_size_x = 64) in;
+
+layout(binding = 0, std430) restrict buffer FILE__mesh_data
+{
+  CommandMeshData mesh_data[];
+};
+
+
+void main()
+{
+  uint ind = gl_GlobalInvocationID.x;
+  if (ind >= mesh_data.length()){
+    return;
+  }
+  mesh_data[ind].command.instanceCount -= mesh_data[ind].command.firstInstance;
+}

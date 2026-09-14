@@ -1,0 +1,27 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+
+layout(local_size_x = 64) in;
+
+#define SIZE 1024u
+
+layout(push_constant) uniform accum_pc {
+  uint inputStride;
+  uint length;
+};
+
+layout(binding = 0, std430) buffer accum_data {
+  uint data[];
+};
+
+void main(){
+  const uint ind = gl_GlobalInvocationID.x;
+  const uint localInd = ind % SIZE;
+  const uint outputInd = ind * inputStride;
+  if (localInd == 0u || outputInd >= length){
+    return;
+  }
+  const uint inputInd = (ind ^ localInd) * inputStride;
+  data[outputInd] += data[inputInd];
+}

@@ -1,0 +1,61 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+#define SIZE 512u
+
+#define FILE accum_comp
+
+layout(local_size_x = SIZE) in;
+
+
+layout(push_constant) uniform FILE__inputStride {
+  uint inputStride;
+  uint length;
+};
+
+layout(binding = 0, std430) restrict buffer FILE__data {
+  uint data[];
+};
+
+shared uint localBuf[SIZE * 2u];
+
+void main(){
+  uint ind = gl_LocalInvocationID.x;
+  // read
+  for (uint tmp = 0u; tmp < 2u; ++tmp) {
+    uint localIndex = (gl_LocalInvocationID.x * 2u + tmp);
+    uint inputIndex = (gl_GlobalInvocationID.x * 2u + tmp) * inputStride;
+    localBuf[localIndex] = inputIndex < length ? data[inputIndex] : 0u;
+  }
+  barrier();
+  // scan
+  {
+    for(uint stride = 1u; stride <= SIZE; stride *= 2u)
+    {
+      uint curr = (ind + 1u) * stride * 2u - 1u;
+      if (curr < 2u * SIZE)
+        localBuf[curr] += localBuf[curr-stride];
+      barrier();
+    }
+  }
+  // post scan
+  {
+    for(uint stride = SIZE / 2u; stride > 0u; stride /= 2u)
+    {
+      uint curr = (ind + 1u) * stride * 2u - 1u;
+      if ((curr + stride) < 2u * SIZE)
+      {
+          localBuf[curr + stride] += localBuf[curr];
+      }
+      barrier();
+    }
+  }
+  // write
+  for (uint tmp = 0u; tmp < 2u; ++tmp) {
+    uint localIndex = (gl_LocalInvocationID.x * 2u + tmp);
+    uint inputIndex = (gl_GlobalInvocationID.x * 2u + tmp) * inputStride;
+    if (inputIndex < length) {
+      data[inputIndex] = localBuf[localIndex];
+    }
+  }
+}

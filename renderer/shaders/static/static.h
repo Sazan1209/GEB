@@ -5,7 +5,7 @@
 
 // Structure which holds both the indirect rendering command as well as the appropriate rendering
 // info
-struct Command{
+struct Command {
   shader_uint indexCount;
   shader_uint instanceCount;
   shader_uint firstIndex;
@@ -13,7 +13,7 @@ struct Command{
   shader_uint firstInstance;
 };
 
-struct MaterialCompat{
+struct MaterialData {
   shader_uint albedoIndex;
   shader_uint normalIndex;
   shader_uint emissiveIndex;
@@ -26,40 +26,19 @@ struct MaterialCompat{
   shader_vec4 albedoFactor;
   shader_vec3 emissiveFactor;
   shader_float occlusionStrength;
-
 };
 
-struct SingleREIndirectCommand
-{ 
-  shader_vec3 min_coord;
-  shader_uint matrWfMIndex;
-  shader_vec3 max_coord;
-
-  Command command;
-  MaterialCompat material;
-};
-
-CPU_ONLY(static_assert(sizeof(SingleREIndirectCommand) == 28 * sizeof(float));)
-
-struct GroupREIndirectCommand
-{
-  shader_vec3 min_coord;
+struct CommandMeshData {
+  shader_vec3 minCoord;
   CPU_ONLY(float padding = -1.0;)
-  shader_vec3 max_coord;
+  shader_vec3 maxCoord;
   Command command;
-  MaterialCompat material;
-};
-CPU_ONLY(static_assert(sizeof(GroupREIndirectCommand) == 28 * sizeof(float));)
-
-struct REInstanceCullingInfo
-{
-  shader_uint matrWfMIndex;
-  shader_uint commandIndex;
 };
 
-struct REInstanceRenderInfo
-{
-  shader_uint mtwTransformIndex;
+struct InstanceData {
+  shader_uint transformInd;
+  shader_uint meshInd;
+  shader_uint materialInd;
 };
 
 #endif // STATIC_H

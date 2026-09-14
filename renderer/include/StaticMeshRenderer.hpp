@@ -27,29 +27,44 @@ public:
 
 private:
   void createDescSet();
+  // Offsets and sizes are in 32-bit words, not bytes
+  void accumulate(vk::CommandBuffer cmd_buf, etna::Buffer& values,
+                  size_t buff_size, size_t offset = 0, size_t stride = 1);
+  void accumulateDispatch(vk::CommandBuffer cmd_buf, etna::Buffer& values,
+                          size_t buff_size, size_t offset, size_t stride);
+  void flattenDispatch(vk::CommandBuffer cmd_buf, etna::Buffer& values,
+                       size_t buff_size, size_t offset, size_t stride);
 
   etna::Buffer vertexData;
   etna::Buffer indexData;
 
-  etna::Buffer relemMtWTransforms;
+  // World from Model transform matrices
+  etna::Buffer transformData;
 
-  // Contains drawcalls, culling info and render info combined in one
-  size_t singleRelemCount;
-  etna::Buffer singleRelemData;
+  // Mesh, Material and Transform indices
+  // for each instance
+  etna::Buffer instanceData;
 
-  size_t groupRelemCount;
-  size_t groupRelemInstanceCount;
-  etna::Buffer drawCallsGRE;
-  etna::Buffer cullingInfoGRE;
-  etna::Buffer renderInfoGRE;
+  // Mesh & indirect draw data
+  etna::Buffer commandData;
 
-  etna::GraphicsPipeline singleRenderPipeline;
-  vk::PipelineLayout singleRenderLayout;
-  etna::GraphicsPipeline groupRenderPipeline;
-  vk::PipelineLayout groupRenderLayout;
-  etna::ComputePipeline groupResetPipeline;
-  etna::ComputePipeline groupCullPipeline;
-  etna::ComputePipeline singleCullPipeline;
+  // Material data
+  etna::Buffer materialData;
+
+  // Buffer for calculating instance
+  // positions after culling
+  etna::Buffer cullingMask;
+
+  // Buffer to copy instance data to
+  // after culling
+  etna::Buffer instanceDataCulled;
+
+  etna::ComputePipeline cullInstances;
+  etna::ComputePipeline accumInstances;
+  etna::ComputePipeline flattenInstances;
+  etna::ComputePipeline copyInstances;
+  etna::ComputePipeline diffCommands;
+  etna::GraphicsPipeline renderPipeline;
 
   etna::VertexByteStreamFormatDescription vertexDesc;
 
@@ -61,7 +76,10 @@ private:
   glm::mat4 matrVfW{};
   etna::Sampler sampler{etna::Sampler::CreateInfo{.name = "SM_DefaultSampler"}};
 
-  constexpr static size_t MAX_DESCRIPTOR_NUM = 128;
+  size_t instanceCount;
+  size_t commandCount;
+
+  constexpr static size_t MAX_DESCRIPTOR_NUM = 2048;
 };
 
 #endif // STATICMESHRENDERER_HPP

@@ -49,7 +49,10 @@ class WorldRenderer {
                    vk::ImageView target_image_view);
   void present(vk::CommandBuffer cmd_buf, vk::Image target_image);
 
-private:
+  //void renderShadowMap();
+  //void calcShadowMapProjMatrices(std::span<glm::mat4> matrices);
+
+ private:
   StaticMeshRenderer staticRenderer;
   GrassRenderer grassRenderer;
   TonemapReinhardt tonemapper;
@@ -135,4 +138,9 @@ private:
   bool terrainEnabled = false;
   bool staticEnabled = false;
   bool cubeEnabled = false;
+
+  //etna::Image shadowMapArray;
+  //glm::uvec2 shadowMapResolution = {1024, 1024};
+  //uint32_t shadowMapCascadeCount = 4;
+  //static constexpr uint32_t maxShadowMapCascadeCount = 4;
 };

@@ -1,0 +1,44 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+#define FILE cull_instances_comp
+
+#include "../utils.glsl"
+#include "static.h"
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform FILE__matrixVfW {
+  mat4 matrixVfW;
+};
+
+layout(binding = 0, std430) readonly restrict buffer FILE__mesh_data {
+  CommandMeshData mesh_data[];
+};
+
+layout(binding = 1, std430) readonly restrict buffer FILE__matricesWfM {
+  mat4 matricesWfM[];
+};
+
+layout(binding = 2, std430) readonly restrict buffer FILE__instance_data {
+  InstanceData instance_data[];
+};
+
+layout(binding = 3, std430) writeonly restrict buffer FILE__is_visible {
+  uint is_visible[];
+};
+
+void main()
+{
+  uint ind = gl_GlobalInvocationID.x;
+  if (ind >= instance_data.length()) {
+    return;
+  }
+  uint meshInd = instance_data[ind].meshInd;
+  uint matrInd = instance_data[ind].transformInd;
+  mat4 matrixWfM = matricesWfM[matrInd];
+  vec3 minCoord = mesh_data[meshInd].minCoord;
+  vec3 maxCoord = mesh_data[meshInd].maxCoord;
+  bool shouldCull = Cull(minCoord, maxCoord, matrixVfW * matrixWfM);
+  is_visible[ind] = shouldCull ? 0 : 1;
+}

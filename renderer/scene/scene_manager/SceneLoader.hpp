@@ -2,7 +2,7 @@
 
 #include <filesystem>
 #include <optional>
-#include <cinttypes>
+#include <vector>
 
 #include <glm/glm.hpp>
 #include <tiny_gltf.h>
@@ -18,41 +18,24 @@ public:
 private:
   std::optional<tinygltf::Model> loadModel(std::filesystem::path path);
 
-  struct ProcessedInstances
-  {
-    std::vector<glm::mat4x4> matrices;
-    std::vector<std::uint32_t> meshes;
-  };
-
-  ProcessedInstances processInstances(const tinygltf::Model& model) const;
-
-  struct Mesh
-  {
-    std::uint32_t firstRelem;
-    std::uint32_t relemCount;
-  };
-
-  struct ProcessedMeshes
-  {
-    std::vector<RenderElement> relems;
+  struct ProcessedMeshes {
     std::vector<Mesh> meshes;
+    std::unordered_map<Mesh, size_t> indices;
+  };
+  ProcessedMeshes processMeshes(const tinygltf::Model& model);
+
+  std::vector<Material> processMaterials(const tinygltf::Model& model);
+
+  struct ProcessedInstTransforms {
+    std::vector<Instance> instances;
+    std::vector<glm::mat4> matrices;
   };
 
-  ProcessedMeshes processMeshes(const tinygltf::Model& model) const;
+  ProcessedInstTransforms processInstancesAndTransforms(
+      const tinygltf::Model& model,
+      const std::unordered_map<Mesh, size_t>& indices);
 
-  struct ProcessedGroups
-  {
-    std::vector<REInstance> groupedRelemsInstances;
-    std::vector<InstancedRE> groupedRelems;
-    std::vector<SingleRE> singleRelems;
-  };
-
-  ProcessedGroups processGroups(
-    const std::vector<uint32_t>& instMeshes,
-    const std::vector<Mesh>& meshes,
-    const std::vector<RenderElement>& relems);
-
-  struct GpuData{
+  struct GpuData {
     etna::Buffer vertexData;
     etna::Buffer indexData;
     std::vector<etna::Image> textures;
@@ -60,7 +43,6 @@ private:
   GpuData uploadGpuData(const tinygltf::Model& model) const;
 
   etna::VertexByteStreamFormatDescription getVertexFormatDescription() const;
-
 
 private:
   tinygltf::TinyGLTF loader;

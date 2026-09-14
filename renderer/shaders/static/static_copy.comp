@@ -1,0 +1,51 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+#define FILE static_copy_comp
+
+#include "static.h"
+
+layout(local_size_x = 64) in;
+
+layout(binding = 0, std430) writeonly restrict buffer FILE__mesh_data
+{
+  CommandMeshData mesh_data[];
+};
+
+layout(binding = 1, std430) readonly restrict buffer FILE__instance_data
+{
+  InstanceData instance_data[];
+};
+
+layout(binding = 2, std430) readonly restrict buffer FILE__write_indices
+{
+  uint write_indices[];
+};
+
+layout(binding = 3, std430) writeonly restrict buffer FILE__culled_instances {
+  InstanceData culled_instances[];
+};
+
+void main()
+{
+  uint ind = gl_GlobalInvocationID.x;
+  if (ind >= instance_data.length()) {
+    return;
+  }
+  uint next_ind = write_indices[ind + 1];
+  uint out_ind = write_indices[ind];
+  bool shouldCopy = next_ind > out_ind;
+  if (shouldCopy){
+    culled_instances[out_ind] = instance_data[ind];
+  }
+  uint mesh_ind = instance_data[ind].meshInd;
+  bool nextIsDifferent = (ind == instance_data.length() - 1) ||
+                         instance_data[ind + 1].meshInd != mesh_ind;
+  if (nextIsDifferent){
+    mesh_data[mesh_ind].command.instanceCount = next_ind;
+  }
+  bool prevIsDifferent = (ind == 0) || instance_data[ind - 1].meshInd != mesh_ind;
+  if (prevIsDifferent){
+    mesh_data[mesh_ind].command.firstInstance = out_ind;
+  }
+}

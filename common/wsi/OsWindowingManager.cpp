@@ -40,6 +40,7 @@ void OsWindowingManager::onWindowSizeCb(GLFWwindow* window, int width, int heigh
 
 OsWindowingManager::OsWindowingManager()
 {
+  glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
   ETNA_VERIFY(glfwInit() == GLFW_TRUE);
 
   glfwSetErrorCallback(&OsWindowingManager::onErrorCb);
