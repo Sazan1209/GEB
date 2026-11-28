@@ -56,7 +56,7 @@ Baker рассчитан на статические сцены с одним б
 
 Для процедурного рельефа compute-шейдер генерирует карту высот из трёх пространственных масштабов шума Перлина (1024, 128 и 16 текселей). Отдельный проход рассчитывает нормали, а тесселяционные шейдеры формируют поверхность. За счёт теселляции, куллинг террейна так же проводится на GPU и автоматически снижается level of detail для удалённых чанков террейна. Чтобы добавить рельеф в демо, раскомментируйте `geb.enableTerrainRenderer();` в [App.cpp](app/App.cpp) и пересоберите приложение. [Генератор](renderer/TerrainGenerator.cpp) · [Шейдеры рельефа](renderer/shaders/terrain)
 
-[![Level of detail увеличивается при приближении](docs/media/tesselation.mp4)](docs/media/tesselation.mp4)
+[![Level of detail увеличивается при приближении](docs/media/tesselation.webp)](docs/media/tesselation.mp4)
 
 [![Трава вокруг яркого куба в ночной сцене](docs/media/grass-light.webp)](docs/media/grass-light.mp4)
 
